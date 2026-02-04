@@ -3,435 +3,637 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Social Logo JSON Manager</title>
+    <title>Social Logo Manager</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --bg: #f8fafc;
-            --surface: #ffffff;
-            --border: #e2e8f0;
-            --text: #1e293b;
-            --danger: #ef4444;
+            --sidebar-bg: #f5f5f7; /* Apple Sidebar Grey */
+            --main-bg: #ffffff;
+            --accent: #007aff; /* Apple Blue */
+            --danger: #ff3b30;
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --border: #e5e5e5;
+            --radius-l: 12px;
+            --radius-m: 8px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
         }
 
         body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--main-bg);
+            color: var(--text-primary);
             margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        aside {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
             padding: 20px;
-            line-height: 1.5;
+            border-bottom: 1px solid var(--border);
         }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 2fr;
-            gap: 20px;
-        }
-
-        @media (max-width: 768px) {
-            .container { grid-template-columns: 1fr; }
-        }
-
-        /* Card Styles */
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-        }
-
-        h2 { margin-top: 0; font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-        
-        /* Form Styles */
-        .form-group { margin-bottom: 15px; }
-        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
-        input[type="text"], textarea {
+        .search-bar {
             width: 100%;
-            padding: 8px;
-            border: 1px solid var(--border);
-            border-radius: 4px;
+            padding: 8px 12px;
+            border-radius: var(--radius-m);
+            border: 1px solid #d1d1d6;
+            background: #e3e3e8;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.2s;
             box-sizing: border-box;
-            font-family: monospace;
         }
-        
-        input[type="color"] {
-            width: 100%;
-            height: 40px;
-            border: 1px solid var(--border);
-            border-radius: 4px;
+        .search-bar:focus { background: #fff; border-color: var(--accent); }
+
+        .logo-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: var(--radius-m);
             cursor: pointer;
+            transition: background 0.15s;
+            margin-bottom: 2px;
         }
 
-        .btn {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: opacity 0.2s;
-        }
-        .btn:hover { opacity: 0.9; }
-        .btn-danger { background-color: var(--danger); }
-        .btn-secondary { background-color: #64748b; }
-        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+        .list-item:hover { background-color: rgba(0,0,0,0.05); }
+        .list-item.active { background-color: var(--accent); color: white; }
+        .list-item.active .item-sub { color: rgba(255,255,255,0.8); }
 
-        /* Grid View */
-        .logo-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 15px;
-        }
-
-        .logo-item {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 15px;
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            position: relative;
-        }
-
-        .logo-item:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            border-color: var(--primary);
-        }
-
-        .logo-preview {
-            width: 64px;
-            height: 64px;
+        .item-thumb {
+            width: 32px;
+            height: 32px;
             object-fit: contain;
-            margin: 0 auto 10px;
-            display: block;
-        }
-
-        .color-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            display: inline-block;
-            margin-right: 5px;
+            background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 10px 10px;
+            background-color: white;
+            border-radius: 6px;
+            margin-right: 12px;
             border: 1px solid rgba(0,0,0,0.1);
         }
 
-        /* JSON I/O */
-        #jsonInput {
-            width: 100%;
-            height: 100px;
-            font-size: 0.8rem;
-            margin-bottom: 10px;
+        .item-info { flex: 1; min-width: 0; }
+        .item-name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-sub { font-size: 11px; color: var(--text-secondary); }
+
+        .sidebar-footer {
+            padding: 15px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
         }
 
-        /* File Upload */
-        .file-drop-area {
-            border: 2px dashed var(--border);
-            border-radius: 4px;
-            padding: 20px;
-            text-align: center;
-            cursor: pointer;
+        /* --- MAIN CONTENT --- */
+        main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            background-color: var(--main-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
-        .file-drop-area:hover { border-color: var(--primary); background-color: #f0f9ff; }
+
+        .editor-container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 { font-size: 24px; font-weight: 700; margin-bottom: 30px; letter-spacing: -0.5px; }
+
+        /* Form Styling */
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px; letter-spacing: 0.5px; }
         
-        #currentBase64Preview {
-            max-width: 100px;
-            max-height: 100px;
-            margin-top: 10px;
-            display: none;
-            border: 1px solid #ddd;
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: var(--radius-l);
+            border: 1px solid #d1d1d6;
+            background-color: #fff;
+            font-size: 15px;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: box-shadow 0.2s;
         }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0,122,255,0.15);
+        }
+
+        .color-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid #d1d1d6;
+            padding: 5px;
+            border-radius: var(--radius-l);
+            background: white;
+        }
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            background: none;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 6px; }
+        .color-hex { border: none !important; box-shadow: none !important; font-family: monospace; font-size: 16px; }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 2px dashed #d1d1d6;
+            border-radius: var(--radius-l);
+            padding: 30px;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+            background: #fafafa;
+            position: relative;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(0,122,255,0.05);
+        }
+        .preview-img {
+            max-width: 120px;
+            max-height: 120px;
+            margin-top: 15px;
+            border-radius: var(--radius-m);
+            box-shadow: var(--shadow-sm);
+            /* Checkerboard for transparency */
+            background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            background-color: white;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-m);
+            border: none;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-secondary { background: #e3e3e8; color: var(--text-primary); }
+        .btn-danger { background: rgba(255, 59, 48, 0.1); color: var(--danger); }
+        .btn-danger:hover { background: var(--danger); color: white; }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* Modal for JSON */
+        .modal-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+            display: none; justify-content: center; align-items: center; z-index: 999;
+        }
+        .modal {
+            background: white; width: 600px; max-width: 90%;
+            border-radius: var(--radius-l); padding: 25px;
+            box-shadow: var(--shadow-md);
+            display: flex; flex-direction: column; gap: 15px;
+        }
+        
+        .modal-header h3 { margin: 0; }
+        .modal-subtext { font-size:12px; color:var(--text-secondary); margin-top:-10px; }
+        
+        /* Utility for button icon alignment */
+        .btn-icon-text { display: flex; align-items: center; gap: 6px; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div>
-        <div class="card">
-            <h2>Editor Canale</h2>
-            <form id="logoForm">
-                <div class="form-group">
-                    <label for="logoKey">Key (ID univoco nel JSON)</label>
-                    <input type="text" id="logoKey" placeholder="es: facebook" required>
-                    <small style="color:#666">Usato come chiave nell'oggetto JSON</small>
-                </div>
-
-                <div class="form-group">
-                    <label for="logoName">Nome Display</label>
-                    <input type="text" id="logoName" placeholder="es: Facebook" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="brandColor">Colore Brand</label>
-                    <div style="display:flex; gap:10px;">
-                        <input type="color" id="brandColor" value="#000000">
-                        <input type="text" id="brandColorText" value="#000000" style="width: 100px;">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Logo (Immagine)</label>
-                    <div class="file-drop-area" onclick="document.getElementById('fileInput').click()">
-                        <span>Clicca per caricare o Trascina qui (PNG/JPG)</span>
-                        <input type="file" id="fileInput" accept="image/*" style="display: none">
-                    </div>
-                    <textarea id="base64Input" placeholder="Oppure incolla stringa Base64 qui..." rows="3" style="margin-top:10px; font-size:0.7rem; color:#888;"></textarea>
-                    <img id="currentBase64Preview" src="" alt="Anteprima">
-                </div>
-
-                <div class="btn-group">
-                    <button type="button" class="btn" onclick="saveLogo()">Salva / Aggiorna</button>
-                    <button type="button" class="btn btn-secondary" onclick="clearForm()">Nuovo</button>
-                    <button type="button" class="btn btn-danger" onclick="deleteLogo()">Elimina</button>
-                </div>
-            </form>
-        </div>
-
-        <div class="card">
-            <h2>Importa / Esporta JSON</h2>
-            <textarea id="jsonInput" placeholder="Incolla qui il JSON..."></textarea>
-            <div class="btn-group">
-                <button class="btn btn-secondary" onclick="loadFromTextarea()">Importa JSON</button>
-                <button class="btn" onclick="downloadJSON()">Scarica JSON</button>
-                <button class="btn btn-secondary" onclick="copyJSON()">Copia JSON</button>
-            </div>
-        </div>
+<aside>
+    <div class="sidebar-header">
+        <h3 style="margin:0 0 10px 0; font-size:16px;">Loghi</h3>
+        <input type="text" id="searchInput" class="search-bar" placeholder="Cerca...">
     </div>
+    <div id="logoList" class="logo-list">
+        </div>
+    <div class="sidebar-footer">
+        <button class="btn btn-primary" onclick="createNew()" style="flex:1">+ Nuovo</button>
+        <button class="btn btn-secondary" onclick="openJsonModal()">JSON</button>
+    </div>
+</aside>
 
-    <div>
-        <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-                <h2 style="margin:0; border:0;">Anteprima Loghi (<span id="count">0</span>)</h2>
+<main>
+    <div class="editor-container">
+        <h1 id="editorTitle">Seleziona o crea un logo</h1>
+        
+        <form id="logoForm">
+            <div class="form-group">
+                <label>ID Univoco (Key)</label>
+                <input type="text" id="logoKey" placeholder="es. facebook_dark" autocomplete="off">
             </div>
-            <div id="gridContainer" class="logo-grid">
+
+            <div class="form-group">
+                <label>Nome Visualizzato</label>
+                <input type="text" id="logoName" placeholder="es. Facebook Dark Mode">
+            </div>
+
+            <div class="form-group">
+                <label>Colore Brand</label>
+                <div class="color-wrapper">
+                    <input type="color" id="brandColor" value="#000000">
+                    <input type="text" id="brandColorText" class="color-hex" value="#000000">
                 </div>
+            </div>
+
+            <div class="form-group">
+                <label>Immagine (Trascina o Incolla)</label>
+                <div class="drop-zone" id="dropZone">
+                    <div style="font-size:14px; color:var(--text-secondary); pointer-events: none;">
+                        Clicca, Trascina un file o <br><strong>Incolla (Ctrl+V)</strong>
+                    </div>
+                    <img id="preview" class="preview-img" style="display:none">
+                    <input type="file" id="fileInput" accept="image/*" style="display:none">
+                    <textarea id="base64Storage" style="display:none"></textarea>
+                </div>
+                <div style="margin-top:5px; font-size:11px; color:var(--text-secondary); text-align:right">
+                    Ottimizzato autom. a max 256px
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <button type="button" class="btn btn-danger" id="btnDelete" onclick="deleteCurrent()" style="display:none">Elimina</button>
+                <div style="flex:1"></div>
+                <button type="button" class="btn btn-primary" onclick="saveLogo()">Salva Modifiche</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<div id="jsonModal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Gestione JSON</h3>
+        </div>
+        <div class="modal-subtext">
+            Incolla il codice o carica un file .json esterno.
+        </div>
+        
+        <textarea id="jsonIO" rows="10" placeholder="Il contenuto JSON apparirà qui..." style="font-family:monospace; font-size:12px; resize:vertical;"></textarea>
+        
+        <input type="file" id="jsonFileInput" accept=".json" style="display:none">
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:5px; flex-wrap: wrap;">
+            <button class="btn btn-secondary" onclick="closeJsonModal()" style="margin-right:auto;">Chiudi</button>
+            
+            <button class="btn btn-secondary btn-icon-text" onclick="document.getElementById('jsonFileInput').click()">
+                📂 Apri File...
+            </button>
+            
+            <button class="btn btn-secondary" onclick="copyToClipboard()">Copia</button>
+            <button class="btn btn-secondary" onclick="downloadJSON()">Scarica</button>
+            <button class="btn btn-primary" onclick="importJSON()">Importa</button>
         </div>
     </div>
 </div>
 
+<div id="toast">Operazione completata</div>
+
+<canvas id="processCanvas" style="display:none;"></canvas>
+
 <script>
-    // Dati iniziali forniti dall'utente
+    // --- DATA STATE ---
     const initialData = {
-      "meta": {
-        "version": "1.0.0",
-        "license": "MIT",
-        "description": "Social media logos encoded in Base64 for charts, dashboards and data visualizations",
-        "format": "data:image/png;base64"
-      },
+      "meta": { "version": "1.0.0", "updated": new Date().toISOString() },
       "logos": {
-        "facebook": {
-          "name": "Facebook",
-          "brandColor": "#1877F2",
-          "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAYAAAA5ZDbSAAAACXBIWXMAAAsTAAALEwEAmpwYAAATOUlEQVR4nO2de4zcxn3Hvxxyubu399Sd7k73kE6WJetlSX7E8qNOmliBm8KJk7QIUrtF2wBFYaBBiyB/uOgfdf9oAhRpDAgI2qRADP+RpkXtGGjitGiNpkhlyLEjObYkW5ItyTq9TtLdre61Ly45xQw55JC7e6fj7YPc3O9s7XKHnPnNfDi/H+dJ5b3zc2CiAEg..."
-        },
-        "instagram": {
-          "name": "Instagram",
-          "brandColor": "#E4405F",
-          "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2BqGFAAAACXBIWXMAAAsTAAALEwEAmpwYAAA2B0lEQVR4nM19CZBeV3Xmve+9f+n/7251t6SW1JK1S7YlLzLel5jByDYQPBDMEkIITGEGZoAQIDBFCMlAUanMQjEwGaDYhjXGYWwXMIYK2ME2YGzL2JaxsSxba0uWWi2ppV7+9b17p85yl7f8rbZnMuHRyH..."
-        },
-        "youtube": {
-          "name": "YouTube",
-          "brandColor": "#FF0000",
-          "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2BqGFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAQ3ElEQVR4nO1dC5AUxRn+e3Z294A74Tjg4HiIlBpjhDM+qsBHovhKCUaNLwiWWlFTMSmjplKmtBJRE6tSSUylfMZHfFEhYmKsUIlGrRgh5StSQQ4RFEEBecjjDgHh7na3/9RMz/T09PTMzuz27N2u/FW3N9vT093z9bf//8/fjyG..."
-        },
-        "whatsapp": {
-          "name": "WhatsApp",
-          "brandColor": "#25D366",
-          "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2BqGFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAdwElEQVR4nO2deXgc1ZXo7629V7W61a1dsiVZlmx5lfcNbINDbCAJy8TECSSE8GbyYICQ98KSl5AZvkmG5+RlI3lZYPhIPgLYDASTYGxsg22MF7zbkm0t1taytlar96WW+76q6m5Vd1fLUnfJ+DE6f9ilqlun7v31rbuce84tiBACGaTX52..."
-        },
-        "x": {
-          "name": "X",
-          "brandColor": "#000000",
-          "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2BqGFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAXjklEQVR4nO1dCXgURdr++prJPZkcnEFRDiUEDIIEkMMVDTdoEEMIIiAqKoesrqsICsohv8cCIosXCMQgR4SEAIZjEbxIWATkCK4IEhUDJIQc5Jg+6n+qunuu7kRIuicgeZ+G6XRXVVe/XfNW1dffV0MhhKAaHPz+0I4d//nhyJG8334vunSphpR1AUVRcsnkHwKgXB9yimquq61PdTWU5OPq2RoyKgnVKzs/1b+U0/JfkiTRFG0LCW4RFRUT3W7AwH69+/Sq9jZ1K7c5PfPD5Z/s2be/tLySoSmrhbOwrElEI/kG5LKdjLvz4nm7rloghOSn4Z5LZo0CJMlPDEkKO24sKQfkJ+vGPs6oEiIXqzx0taIUfmhqaWQHH3EAOEgKpnOXuElPTxw77pE/J7qwsHDKlOdS07dS..."
-        }
+        "facebook": { "name": "Facebook", "brandColor": "#1877F2", "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAsTAAALEwEAmpwYAAAEJ0lEQVR4nO2aT2hcRRzHf7/33iaz2d2k2Vq1i0bbUqtVqAdF0YsH9SDoRSx49CDoSYSERTx4lB5EPHoQ9OBB8FivHgQ9eCiiVq1/Wmq12mab7Ca72ffGw8y+3bw3uyb5vQ3z+8Jkd95v5jPf38z85jcrzMzQSEz/1wW0k1aAodIKMFRaAYZKK8BQ6S8F+Hj/k49s6x/o7+no6Njas7Wvb8uW3t6tW7aM9G/u69vU29PZ4f/y82L/xv7+vj7+f2/31q29vV2dnd3d3b/98vOF8x8/d+jAvs39W3q6O99589WfL19s7h0aAnx84KmBnt6+jo6O/v6+vr6+3t7e/v7+/v7+np6ejo4O/n9vb29PT093d3dXV1dXV1d3d3dHR0dPT09PT093d3d3d/fvF38Y6N/Y19fX09PT09PT3d3d1dXV3d3d3d3d3d09PT19fX39/f19fX29vb19fX39/f19fX29vb29vb09PT3d3967nzhw4c2Levf3N/d+fbb77608WLjb3/X4CPDzzV39O7taOjo7+/f9OmTf39/f39/f39/f39/V1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1d3d3d3d3d3d3dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXf39/f39/f39/Zs2beof6O/o6Nja3fXhTz9+/N67B/ft3dzf3fnu22/+dPFic2/rAuza0dHf379p06b+/v6+vr7e3t7e3t7e3t6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6u3t7evr6+/v7+/v7+TZs2DfT3dHRs3bq166Off/rk/SMH9+3d3N/d+e47b/508WJj74gCPD34VH9P79aOjo7+/v5Nmzb19/f39fX19vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vX19ff39/f3b9q0aaC/p6Nja8/Wrk8u/vLph0cO7tu7ub+787133vrp4sXG3tYF2L2jo7+/f9OmTf39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/Zs2bRro7+no2Nqztavz00u/fPrBewsC/AN8/wdf5f+JjAAAAABJRU5ErkJggg==" }
       }
     };
 
-    let appData = JSON.parse(JSON.stringify(initialData));
+    let appData = initialData;
+    let selectedKey = null;
 
-    // Element Refs
-    const gridContainer = document.getElementById('gridContainer');
-    const jsonInput = document.getElementById('jsonInput');
-    const countSpan = document.getElementById('count');
+    // --- DOM REFERENCES ---
+    const logoListEl = document.getElementById('logoList');
+    const searchInput = document.getElementById('searchInput');
+    const form = document.getElementById('logoForm');
+    const previewEl = document.getElementById('preview');
+    const base64Store = document.getElementById('base64Storage');
+    const toast = document.getElementById('toast');
     
-    // Form Refs
-    const elKey = document.getElementById('logoKey');
-    const elName = document.getElementById('logoName');
-    const elColor = document.getElementById('brandColor');
-    const elColorText = document.getElementById('brandColorText');
-    const elBase64 = document.getElementById('base64Input');
-    const elPreview = document.getElementById('currentBase64Preview');
-
-    // Init
+    // --- INIT ---
     window.onload = () => {
-        // Pre-fill text area with formatted JSON
-        jsonInput.value = JSON.stringify(appData, null, 2);
-        render();
+        // Load data (simulated persistence for demo, otherwise uses initial)
+        if(localStorage.getItem('logoAppData')) {
+            try { appData = JSON.parse(localStorage.getItem('logoAppData')); } catch(e){}
+        }
+        renderList();
+        createNew(); // Reset form state
     };
 
-    // Render Function
-    function render() {
-        gridContainer.innerHTML = '';
-        const logos = appData.logos || {};
-        const keys = Object.keys(logos);
-        countSpan.textContent = keys.length;
-
+    // --- LIST & SELECTION ---
+    function renderList(filter = '') {
+        logoListEl.innerHTML = '';
+        const keys = Object.keys(appData.logos).sort();
+        
         keys.forEach(key => {
-            const item = logos[key];
-            const div = document.createElement('div');
-            div.className = 'logo-item';
-            div.onclick = () => loadIntoForm(key, item);
-            
-            // Handle truncated base64 for display safety if broken in source
-            const imgSrc = item.base64; 
+            const item = appData.logos[key];
+            if(filter && !item.name.toLowerCase().includes(filter.toLowerCase()) && !key.includes(filter.toLowerCase())) return;
 
+            const div = document.createElement('div');
+            div.className = `list-item ${selectedKey === key ? 'active' : ''}`;
+            div.onclick = () => selectLogo(key);
             div.innerHTML = `
-                <img src="${imgSrc}" class="logo-preview" alt="${item.name}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2NjYyIgZD0iTTIxIDE5VjVjMC0xLjEtLjktMi0yLTJIMUMwLTEuMS0uOS0yLTItMnMtMiAuOS0yIDJ2MTRjMCAxLjEuOSAyIDIgMmgxNmMxLjEgMCAyLS45IDItMnpNOC41IDEzLjVsMi41IDMuMDEgMy41LTQuNUwxOSAxN0g1bDMuNS00LjV6Ii8+PC9zdmc+'">
-                <div style="font-weight:bold">${item.name}</div>
-                <div style="font-size:0.8rem; color:#666; margin-top:5px;">
-                    <span class="color-dot" style="background-color:${item.brandColor}"></span>
-                    ${key}
+                <img src="${item.base64}" class="item-thumb" onerror="this.style.backgroundColor='#eee'">
+                <div class="item-info">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-sub">${key}</div>
                 </div>
             `;
-            gridContainer.appendChild(div);
+            logoListEl.appendChild(div);
         });
-
-        // Update Text Area
-        jsonInput.value = JSON.stringify(appData, null, 2);
     }
 
-    // Form Logic
-    function loadIntoForm(key, item) {
-        elKey.value = key;
-        elKey.readOnly = true; // Don't allow key change directly to avoid orphans, force "New" for rename
-        elKey.style.backgroundColor = "#e2e8f0";
+    searchInput.addEventListener('input', (e) => renderList(e.target.value));
+
+    function selectLogo(key) {
+        selectedKey = key;
+        const item = appData.logos[key];
         
-        elName.value = item.name;
-        elColor.value = item.brandColor;
-        elColorText.value = item.brandColor;
-        elBase64.value = item.base64;
+        document.getElementById('editorTitle').textContent = "Modifica Logo";
+        document.getElementById('logoKey').value = key;
+        document.getElementById('logoKey').disabled = true; // Key is ID, rename = new
+        document.getElementById('logoName').value = item.name;
+        document.getElementById('brandColor').value = item.brandColor;
+        document.getElementById('brandColorText').value = item.brandColor;
         
-        elPreview.src = item.base64;
-        elPreview.style.display = 'block';
+        base64Store.value = item.base64;
+        previewEl.src = item.base64;
+        previewEl.style.display = 'block';
+        
+        document.getElementById('btnDelete').style.display = 'block';
+        
+        renderList(searchInput.value);
     }
 
-    function clearForm() {
-        elKey.value = '';
-        elKey.readOnly = false;
-        elKey.style.backgroundColor = "white";
-        elName.value = '';
-        elColor.value = '#000000';
-        elColorText.value = '#000000';
-        elBase64.value = '';
-        elPreview.style.display = 'none';
-        document.getElementById('fileInput').value = '';
+    function createNew() {
+        selectedKey = null;
+        document.getElementById('editorTitle').textContent = "Nuovo Logo";
+        document.getElementById('logoKey').value = '';
+        document.getElementById('logoKey').disabled = false;
+        document.getElementById('logoName').value = '';
+        document.getElementById('brandColor').value = '#000000';
+        document.getElementById('brandColorText').value = '#000000';
+        
+        base64Store.value = '';
+        previewEl.src = '';
+        previewEl.style.display = 'none';
+        document.getElementById('btnDelete').style.display = 'none';
+        renderList(searchInput.value);
     }
 
+    // --- FORM LOGIC ---
+    // Auto-generate key from name
+    document.getElementById('logoName').addEventListener('input', (e) => {
+        if(!selectedKey && !document.getElementById('logoKey').disabled) {
+            const val = e.target.value.toLowerCase().trim().replace(/[^a-z0-9]/g, '');
+            document.getElementById('logoKey').value = val;
+        }
+    });
+
+    // Color sync
+    const colPick = document.getElementById('brandColor');
+    const colText = document.getElementById('brandColorText');
+    colPick.addEventListener('input', (e) => colText.value = e.target.value);
+    colText.addEventListener('input', (e) => colPick.value = e.target.value);
+
+    // Save
     function saveLogo() {
-        const key = elKey.value.trim();
-        const name = elName.value.trim();
-        const color = elColorText.value.trim();
-        const base64 = elBase64.value.trim();
+        const key = document.getElementById('logoKey').value.trim();
+        const name = document.getElementById('logoName').value.trim();
+        const color = document.getElementById('brandColorText').value.trim();
+        const b64 = base64Store.value;
 
-        if (!key || !name || !base64) {
-            alert("Compila tutti i campi (Key, Nome e Immagine)");
+        if(!key || !name || !b64) {
+            showToast("Errore: Compila tutti i campi richiesti.");
             return;
         }
 
-        // Update Data
-        if (!appData.logos) appData.logos = {};
-        
         appData.logos[key] = {
             name: name,
             brandColor: color,
-            base64: base64
+            base64: b64
         };
+        appData.meta.updated = new Date().toISOString();
 
-        render();
-        // Don't clear form immediately so user can see what they saved
-        alert("Salvato: " + key);
+        // Local Persistence
+        localStorage.setItem('logoAppData', JSON.stringify(appData));
+
+        showToast("Logo salvato con successo!");
+        selectedKey = key;
+        renderList(searchInput.value);
+        selectLogo(key); // Refresh UI state
     }
 
-    function deleteLogo() {
-        const key = elKey.value.trim();
-        if (!key || !appData.logos[key]) return;
-
-        if (confirm(`Sei sicuro di voler eliminare "${key}"?`)) {
-            delete appData.logos[key];
-            clearForm();
-            render();
+    function deleteCurrent() {
+        if(selectedKey && confirm(`Eliminare "${selectedKey}"?`)) {
+            delete appData.logos[selectedKey];
+            localStorage.setItem('logoAppData', JSON.stringify(appData));
+            showToast("Logo eliminato.");
+            createNew();
         }
     }
 
-    // Sync Color Inputs
-    elColor.addEventListener('input', (e) => elColorText.value = e.target.value);
-    elColorText.addEventListener('input', (e) => elColor.value = e.target.value);
+    // --- IMAGE PROCESSING & DRAG DROP ---
+    const dropZone = document.getElementById('dropZone');
     
-    // Auto-fill Key based on Name if Key is empty and editable
-    elName.addEventListener('input', (e) => {
-        if (!elKey.readOnly && elKey.value.length < 30) {
-            elKey.value = e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+    dropZone.onclick = () => document.getElementById('fileInput').click();
+    
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if(e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+        if(e.target.files[0]) processFile(e.target.files[0]);
+    });
+
+    // PASTE EVENT
+    window.addEventListener('paste', (e) => {
+        if (e.clipboardData && e.clipboardData.items) {
+            for (let i = 0; i < e.clipboardData.items.length; i++) {
+                if (e.clipboardData.items[i].type.indexOf('image') !== -1) {
+                    const blob = e.clipboardData.items[i].getAsFile();
+                    processFile(blob);
+                    showToast("Immagine incollata dagli appunti");
+                    break;
+                }
+            }
         }
     });
 
-    // File Upload & Base64 Conversion
-    const fileInput = document.getElementById('fileInput');
-    fileInput.addEventListener('change', function() {
-        if (this.files && this.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const result = e.target.result;
-                elBase64.value = result;
-                elPreview.src = result;
-                elPreview.style.display = 'block';
+    function processFile(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                // Resize & Compress Logic
+                const canvas = document.getElementById('processCanvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Max dimensions
+                const MAX_SIZE = 256; 
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height) {
+                    if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+                } else {
+                    if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+
+                const optimizedBase64 = canvas.toDataURL('image/png'); // Default PNG for transparency
+                
+                // Update UI
+                base64Store.value = optimizedBase64;
+                previewEl.src = optimizedBase64;
+                previewEl.style.display = 'block';
+
+                // Attempt to extract dominant color
+                try {
+                    const p = ctx.getImageData(width/2, height/2, 1, 1).data;
+                    // If not transparent
+                    if(p[3] > 0) {
+                        const hex = "#" + ((1 << 24) + (p[0] << 16) + (p[1] << 8) + p[2]).toString(16).slice(1);
+                        document.getElementById('brandColor').value = hex;
+                        document.getElementById('brandColorText').value = hex;
+                    }
+                } catch(err) { console.log("Color extraction failed (cors or empty)"); }
             };
-            reader.readAsDataURL(this.files[0]);
-        }
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+
+    // --- JSON MODAL ---
+    function openJsonModal() {
+        document.getElementById('jsonIO').value = JSON.stringify(appData, null, 2);
+        document.getElementById('jsonModal').style.display = 'flex';
+    }
+    function closeJsonModal() {
+        document.getElementById('jsonModal').style.display = 'none';
+    }
+    
+    // --- LOAD FROM FILE (NEW) ---
+    const jsonFileInput = document.getElementById('jsonFileInput');
+    jsonFileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            // Load text into textarea first so user can preview
+            document.getElementById('jsonIO').value = e.target.result;
+            showToast("JSON caricato! Clicca 'Importa' per confermare.");
+        };
+        reader.readAsText(file);
     });
 
-    // JSON Import/Export
-    function loadFromTextarea() {
+    function importJSON() {
         try {
-            const parsed = JSON.parse(jsonInput.value);
-            if (!parsed.logos) throw new Error("Struttura JSON non valida (manca 'logos')");
+            const val = document.getElementById('jsonIO').value;
+            const parsed = JSON.parse(val);
+            if(!parsed.logos) throw new Error("JSON non valido (manca 'logos')");
             appData = parsed;
-            render();
-            alert("Database aggiornato!");
-        } catch (e) {
-            alert("Errore nel parsing del JSON: " + e.message);
+            localStorage.setItem('logoAppData', JSON.stringify(appData));
+            renderList();
+            closeJsonModal();
+            showToast("Database importato!");
+        } catch(e) {
+            alert("Errore JSON: " + e.message);
         }
     }
 
     function downloadJSON() {
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
-        const downloadAnchorNode = document.createElement('a');
-        downloadAnchorNode.setAttribute("href", dataStr);
-        downloadAnchorNode.setAttribute("download", "logos.json");
-        document.body.appendChild(downloadAnchorNode);
-        downloadAnchorNode.click();
-        downloadAnchorNode.remove();
+        const dl = document.createElement('a');
+        dl.setAttribute("href", dataStr);
+        dl.setAttribute("download", "logos.json");
+        document.body.appendChild(dl);
+        dl.click();
+        dl.remove();
     }
 
-    function copyJSON() {
-        jsonInput.select();
+    function copyToClipboard() {
+        document.getElementById('jsonIO').select();
         document.execCommand('copy');
-        alert("Copiato negli appunti!");
+        showToast("Copiato negli appunti");
     }
 
-    // Base64 Text input listener to update preview
-    elBase64.addEventListener('input', (e) => {
-        elPreview.src = e.target.value;
-        elPreview.style.display = e.target.value ? 'block' : 'none';
-    });
+    // --- UTILS ---
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
 
 </script>
-
 </body>
 </html>
